@@ -44,7 +44,8 @@ export const GET: APIRoute = async () => {
     const images = (u.images ?? [])
       .map((i) => `<image:image><image:loc>${absUrl(asset(i))}</image:loc></image:image>`)
       .join('');
-    return `<url><loc>${loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}${links}${images}<priority>${u.priority.toFixed(1)}</priority></url>`;
+    // The sitemap schema wants loc, lastmod and priority first; the language and image extensions after.
+    return `<url><loc>${loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.priority.toFixed(1)}</priority>${links}${images}</url>`;
   };
   const body = urls
     .flatMap((u) =>

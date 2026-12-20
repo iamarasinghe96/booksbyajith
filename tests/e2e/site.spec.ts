@@ -113,6 +113,11 @@ test.describe('site shell', () => {
     expect(sm).toContain('hreflang="ta"');
     expect(sm).not.toContain('/admin/');
     expect(sm).not.toContain('/order/success/');
+    // Sitemap schema order: loc, lastmod, priority, then the language and image extensions.
+    for (const u of sm.match(/<url>.*?<\/url>/g) ?? [])
+      expect(u).toMatch(
+        /^<url><loc>[^<]+<\/loc>(<lastmod>[\d-]+<\/lastmod>)?<priority>[\d.]+<\/priority>(<xhtml:link [^>]+\/>|<image:image>.*?<\/image:image>)*<\/url>$/,
+      );
     expect(await (await request.get('robots.txt')).text()).toContain('Disallow: /booksbyajith/admin/');
     const m = await (await request.get('manifest.webmanifest')).json();
     expect(m.start_url).toBe('/booksbyajith/');
